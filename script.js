@@ -15,7 +15,7 @@ const siteContent = {
         text:
           "I'm Daniele Fam\u00e0, an engineer working where machine learning meets software and hardware. I build efficient models, distributed systems, and research prototypes designed to scale.",
         primaryCta: "See my work",
-        cvCta: "Download CV",
+        cvCta: "CV",
         secondaryCta: "Get in touch",
         proof1: "INT8 MNIST accuracy",
         proof2: "with honors",
@@ -95,7 +95,7 @@ const siteContent = {
         linkedinLabel: "LinkedIn",
         linkedinValue: "linkedin.com/in/daniele-fama",
         cvLabel: "CV",
-        cvValue: "Download PDF resume",
+        cvValue: "View PDF resume",
         githubValue: "github.com/danielefam"
       },
       focusCards: [
