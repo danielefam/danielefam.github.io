@@ -472,7 +472,17 @@ function renderProject(item, index) {
 function renderProfile(about) {
   const title = document.querySelector("[data-profile-title]");
   if (title) {
-    title.innerHTML = about.title.replace(/\[\[(.+?)\]\]/g, '<mark class="profile-mark">$1</mark>');
+    const compassIcon =
+      '<span class="profile-compass" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<line x1="12" y1="2.5" x2="12" y2="5" />' +
+      '<circle cx="12" cy="7.2" r="2.1" />' +
+      '<line class="compass-leg compass-leg-left" x1="10.9" y1="9.1" x2="6.2" y2="21" />' +
+      '<line class="compass-leg compass-leg-right" x1="13.1" y1="9.1" x2="17.8" y2="21" />' +
+      '<path d="M8.1 16.2 A 6.5 6.5 0 0 0 15.9 16.2" stroke-width="1.6" />' +
+      "</svg>" +
+      "</span>";
+    title.innerHTML = about.title.replace(/\[\[(.+?)\]\]/g, `<mark class="profile-mark">${compassIcon}$1</mark>`);
   }
 
   renderList(
@@ -776,12 +786,9 @@ function setupProjectLedger() {
 function setupThemeToggle() {
   const button = document.querySelector(".theme-toggle");
   const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
-  const themeLightMeta = document.querySelector('meta[name="theme-color"][content="#f2f3ef"]');
-  const themeDarkMeta = document.querySelector('meta[name="theme-color"][content="#0e1012"]');
+  const themeLightMeta = document.querySelector('meta[name="theme-color"][data-theme-color="light"]');
+  const themeDarkMeta = document.querySelector('meta[name="theme-color"][data-theme-color="dark"]');
   if (!button || !colorSchemeMeta) return;
-
-  const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
-  const getSystemScheme = () => (darkQuery.matches ? "dark" : "light");
 
   const getStoredScheme = () => {
     try {
@@ -793,18 +800,11 @@ function setupThemeToggle() {
   };
 
   const syncMeta = (stored) => {
-    colorSchemeMeta.content = stored ?? "light dark";
+    const active = stored === "dark" ? "dark" : "light";
+    colorSchemeMeta.content = active;
     if (themeLightMeta && themeDarkMeta) {
-      if (stored === "dark") {
-        themeLightMeta.media = "not all";
-        themeDarkMeta.media = "all";
-      } else if (stored === "light") {
-        themeLightMeta.media = "all";
-        themeDarkMeta.media = "not all";
-      } else {
-        themeLightMeta.media = "(prefers-color-scheme: light)";
-        themeDarkMeta.media = "(prefers-color-scheme: dark)";
-      }
+      themeLightMeta.media = active === "dark" ? "not all" : "all";
+      themeDarkMeta.media = active === "dark" ? "all" : "not all";
     }
     window.dispatchEvent(new CustomEvent("themechange"));
   };
@@ -812,28 +812,23 @@ function setupThemeToggle() {
   syncMeta(getStoredScheme());
 
   button.addEventListener("click", () => {
-    const rendered = getStoredScheme() ?? getSystemScheme();
+    const rendered = colorSchemeMeta.content === "dark" ? "dark" : "light";
     const target = rendered === "dark" ? "light" : "dark";
-    const stored = target !== getSystemScheme() ? target : null;
 
     try {
-      if (stored) localStorage.setItem("color-scheme", stored);
+      if (target === "dark") localStorage.setItem("color-scheme", "dark");
       else localStorage.removeItem("color-scheme");
     } catch {
       // Ignore storage failures; still apply the theme for this session.
     }
 
-    syncMeta(stored);
+    syncMeta(target);
   });
 
   window.addEventListener("storage", (event) => {
     if (event.key === "color-scheme") {
       syncMeta(getStoredScheme());
     }
-  });
-
-  darkQuery.addEventListener?.("change", () => {
-    window.dispatchEvent(new CustomEvent("themechange"));
   });
 }
 
@@ -947,15 +942,35 @@ function setupContactTorch() {
 
   const measureGeometry = () => {
     const box = section.getBoundingClientRect();
-    if (email) {
+    const emailValue = section.querySelector("#contact-email-value");
+    let targetRect = null;
+
+    if (emailValue && emailValue.firstChild?.nodeType === Node.TEXT_NODE) {
+      const text = emailValue.firstChild.textContent || "";
+      const idx = text.indexOf("03");
+      if (idx !== -1) {
+        const range = document.createRange();
+        range.setStart(emailValue.firstChild, idx);
+        range.setEnd(emailValue.firstChild, idx + 2);
+        const rect = range.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) targetRect = rect;
+      }
+    }
+
+    if (targetRect) {
+      cachedRest = {
+        x: Math.round(targetRect.left - box.left + targetRect.width * 0.5),
+        y: Math.round(targetRect.top - box.top + targetRect.height * 0.5)
+      };
+    } else if (email) {
       const emailRect = email.getBoundingClientRect();
       cachedRest = {
-        x: Math.round(emailRect.left - box.left + emailRect.width * 0.7),
+        x: Math.round(emailRect.left - box.left + emailRect.width * 0.48),
         y: Math.round(emailRect.top - box.top + emailRect.height * 0.5)
       };
     } else {
       cachedRest = {
-        x: Math.round(box.width * 0.72),
+        x: Math.round(box.width * 0.44),
         y: Math.round(box.height * 0.65)
       };
     }
@@ -1051,30 +1066,15 @@ function setupPowerTrace() {
   let rafId = 0;
   let isVisible = true;
 
-  let palette = {
-    trace: "#163544",
-    threshold: "rgba(217, 69, 40, 0.78)",
-    activeBand: "rgba(230, 184, 76, 0.34)",
-    prepBand: "rgba(91, 178, 164, 0.44)"
+  // Dedicated dark-instrument palette matching the dark slate-navy Research lab panel.
+  const palette = {
+    trace: "#dbe6f5",
+    threshold: "rgba(224, 99, 59, 0.85)",
+    activeBand: "rgba(230, 190, 112, 0.22)",
+    prepBand: "rgba(94, 194, 148, 0.28)"
   };
 
-  function updateThemeCache() {
-    const styles = getComputedStyle(document.documentElement);
-    const isDark = styles.getPropertyValue("--color-scheme").trim() === "dark";
-    palette = isDark
-      ? {
-          trace: "#d8e4f0",
-          threshold: "rgba(255, 102, 59, 0.82)",
-          activeBand: "rgba(245, 196, 81, 0.21)",
-          prepBand: "rgba(90, 212, 194, 0.3)"
-        }
-      : {
-          trace: "#163544",
-          threshold: "rgba(217, 69, 40, 0.78)",
-          activeBand: "rgba(230, 184, 76, 0.34)",
-          prepBand: "rgba(91, 178, 164, 0.44)"
-        };
-  }
+  function updateThemeCache() {}
 
   function powerAt(t) {
     const wrapped = ((t % duration) + duration) % duration;
