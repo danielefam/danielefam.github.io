@@ -109,6 +109,28 @@ const portfolioCatalogData = {
           linkLabel: "View repository"
         }
       }
+    },
+    {
+      id: "higher-order-mol-scaling",
+      visual: "graph",
+      accent: "orange",
+      featured: false,
+      href: "https://github.com/danielefam/higher-order-mol-scaling",
+      content: {
+        en: {
+          title: "Higher-Order Molecular Graph Learning",
+          text: "A controlled sample-complexity study comparing 15 parameter-matched molecular architectures across 5 representation families to determine when higher-order topology outperforms standard GNNs",
+          meta: "Graph ML · PyTorch / PyG · 2026",
+          metric: "15",
+          metricLabel: "models across 7 benchmarks",
+          bullets: [
+            "Compared 5 representation families (GNNs, Cellular Transformers, hypergraphs, motif networks, SMILES Transformers) across 7 benchmarks using nested training subsets (0.5%→100%), power-law scaling fits, and iso-FLOP Pareto analysis",
+            "Decomposed errors by ring size and built ZINC-balanced (25% × 4 cycle strata) to separate 7-ring data starvation (6.8x GINE error drop) from a genuine 1-WL expressivity barrier on ≥8-rings, while uncovering a NetworkX cycle-basis labeling bug on peri-fused rings",
+            "Isolated scaffold-OOD overfitting to sparse 85-D SMARTS fragments (favoring compact 27-D topology on 6/7 benchmarks) and paired neural models with 0-GNN tree controls to distinguish additive counting (ADMET) from relational routing (ZINC, Lipo)"
+          ],
+          linkLabel: "View repository"
+        }
+      }
     }
   ],
   experiences: [
@@ -175,7 +197,7 @@ const portfolioCatalogData = {
 };
 
 const catalogLanguages = ["en"];
-const projectVisuals = new Set(["calculator", "database", "pov", "locks", "audio"]);
+const projectVisuals = new Set(["calculator", "database", "pov", "locks", "audio", "graph"]);
 const projectAccents = new Set(["orange", "lime", "blue"]);
 
 function formatProjectHeading(arg1, arg2) {
