@@ -3,7 +3,17 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f2f3ef" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      try {
+        const saved = localStorage.getItem("color-scheme");
+        if (saved === "light" || saved === "dark") {
+          document.querySelector('meta[name="color-scheme"]').content = saved;
+        }
+      } catch {}
+    </script>
+    <meta name="theme-color" content="#f2f3ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1012" media="(prefers-color-scheme: dark)" />
     <title>Daniele Fam&#224;</title>
     <meta
       name="description"
@@ -20,7 +30,9 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=57" />
+    <link rel="stylesheet" href="styles.css?v=59" />
+    <script defer src="content.js?v=15"></script>
+    <script defer src="script.js?v=64"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -60,7 +72,7 @@
         <span class="brand-name">Daniele Fam&#224;</span>
       </a>
 
-      <nav class="main-nav" aria-label="Primary navigation">
+      <nav class="main-nav" aria-label="Primary">
         <a href="#experience" data-i18n="nav.experience">Research</a>
         <a href="#highlights" data-i18n="nav.highlights">Projects</a>
         <a href="#about" data-i18n="nav.about">About</a>
@@ -71,19 +83,53 @@
         <span class="header-clock" aria-label="Local time in Paris">
           <span class="clock-dot" aria-hidden="true"></span>Paris <time data-paris-time>--:--</time>
         </span>
-        <button class="header-mood" type="button" aria-label="Interactive smiley face: hover to stick tongue out" title=":)">
+        <button class="theme-toggle" type="button">
+          <span class="theme-opt theme-opt-dark">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+            </svg>
+            <span class="visually-hidden">Switch to dark theme</span>
+          </span>
+          <span class="theme-opt theme-opt-light">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <span class="visually-hidden">Switch to light theme</span>
+          </span>
+        </button>
+        <button class="header-mood" type="button" aria-label="Playful mood button">
           <span class="mood-face" aria-hidden="true">
             <span class="mood-eyes">:</span><span class="mood-mouth"><span class="mouth-smile">)</span><span class="mouth-tongue">P</span></span>
           </span>
         </button>
+        <div id="mood-bubble" class="mood-bubble" popover="manual" role="status"></div>
         <a class="header-contact" href="mailto:daniele.fama03@outlook.com">Email <span aria-hidden="true">&nearr;</span></a>
       </div>
     </header>
 
-    <main id="main-content">
-      <section id="top" class="hero reveal reveal-visible" aria-labelledby="hero-name">
+    <main id="main-content" tabindex="-1">
+      <section id="top" class="hero reveal reveal-visible" aria-labelledby="hero-name" tabindex="-1">
         <div class="hero-media">
-          <img src="picture_for_website/4.jpg" alt="" width="3024" height="4032" />
+          <picture>
+            <source
+              type="image/avif"
+              srcset="picture_for_website/etna-640w.avif 640w, picture_for_website/etna-1280w.avif 1280w, picture_for_website/etna-1920w.avif 1920w"
+              sizes="(max-width: 480px) calc(100vw - 24px), (max-width: 800px) calc(100vw - 32px), min(calc(100vw - 48px), 1240px)"
+            />
+            <source
+              type="image/webp"
+              srcset="picture_for_website/etna-640w.webp 640w, picture_for_website/etna-1280w.webp 1280w, picture_for_website/etna-1920w.webp 1920w"
+              sizes="(max-width: 480px) calc(100vw - 24px), (max-width: 800px) calc(100vw - 32px), min(calc(100vw - 48px), 1240px)"
+            />
+            <img
+              src="picture_for_website/etna-1280w.jpg"
+              alt=""
+              width="1280"
+              height="1707"
+              fetchpriority="high"
+            />
+          </picture>
           <div class="hero-origin">
             <span>mamma etna - a muntagna</span>
           </div>
@@ -99,6 +145,7 @@
               alt=""
               width="48"
               height="48"
+              decoding="async"
               draggable="false"
             />
           </button>
@@ -129,12 +176,21 @@
         </div>
       </section>
 
-      <section class="motion-strip" aria-hidden="true">
-        <div class="motion-track" id="motion-track"></div>
+      <section class="motion-strip" aria-label="Highlights ticker">
+        <div class="motion-track" id="motion-track" aria-hidden="true"></div>
+        <button class="motion-toggle" type="button" aria-label="Pause marquee">
+          <svg class="motion-icon-pause" aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
+            <rect x="3" y="2" width="3.5" height="12" />
+            <rect x="9.5" y="2" width="3.5" height="12" />
+          </svg>
+          <svg class="motion-icon-play" aria-hidden="true" viewBox="0 0 16 16" width="12" height="12" fill="currentColor">
+            <polygon points="4,2 14,8 4,14" />
+          </svg>
+        </button>
       </section>
 
       <div id="experience-list">
-      <section id="experience" class="research-section reveal" aria-labelledby="research-title">
+      <section id="experience" class="research-section reveal" aria-labelledby="research-title" tabindex="-1">
         <div class="research-botanical" aria-hidden="true">
           <span class="botanical-sprig botanical-sprig-a">
             <i><span></span></i><i><span></span></i><i><span></span></i><i><span></span></i><i><span></span></i>
@@ -159,7 +215,7 @@
             <p class="section-text">
               At T&#233;l&#233;com Paris (LTCI), I engineered the Joule ecosystem, an end-to-end framework to measure, model, and minimize neural network energy consumption on edge hardware by coupling physical telemetry, differentiable estimation, and hardware-regularized pruning.
             </p>
-            <ul class="research-points">
+            <ul class="research-points" role="list">
               <li>JouleQuest: Automated hardware energy profiling across 2,000+ layer configurations on Jetson and Raspberry Pi boards by building a synchronized telemetry tool with an INA226EVM sensor</li>
               <li>JouleGrad: Enabled exact differentiable energy optimization in PyTorch by replacing heuristic lookup tables with a multilinear interpolation autograd estimator</li>
               <li>JouleNAS: Built an architecture search tool that finds energy-efficient models by pruning networks during training with real hardware measurements</li>
@@ -173,7 +229,7 @@
                 <span>Joule ecosystem workflow</span>
                 <span>INA226EVM</span>
               </div>
-              <ol class="console-flow">
+              <ol class="console-flow" role="list">
                 <li>
                   <span>01</span>
                   <button class="console-step-button" type="button" data-console-open="measure">
@@ -204,7 +260,7 @@
                   <span aria-hidden="true">&larr;</span> <span>Back</span>
                 </button>
               </div>
-              <ol class="console-flow">
+              <ol class="console-flow" role="list">
                 <li><span>01</span><strong>Run</strong></li>
                 <li><span>02</span><strong>Calibrate</strong></li>
                 <li><span>03</span><strong>Capture</strong></li>
@@ -220,7 +276,7 @@
                   <span aria-hidden="true">&larr;</span> <span>Back</span>
                 </button>
               </div>
-              <ol class="console-flow">
+              <ol class="console-flow" role="list">
                 <li><span>01</span><strong>Tabulate</strong></li>
                 <li><span>02</span><strong>Bracket</strong></li>
                 <li><span>03</span><strong>Interpolate</strong></li>
@@ -236,7 +292,7 @@
                   <span aria-hidden="true">&larr;</span> <span>Back</span>
                 </button>
               </div>
-              <ol class="console-flow">
+              <ol class="console-flow" role="list">
                 <li><span>01</span><strong>Mask</strong></li>
                 <li><span>02</span><strong>Penalize</strong></li>
                 <li><span>03</span><strong>Step</strong></li>
@@ -264,7 +320,7 @@
       </section>
       </div>
 
-      <section id="highlights" class="projects-section reveal" aria-labelledby="projects-title">
+      <section id="highlights" class="projects-section reveal" aria-labelledby="projects-title" tabindex="-1">
         <div class="section-heading">
           <div>
             <p class="section-tag" data-i18n="highlights.tag">Projects</p>
@@ -272,16 +328,40 @@
               Five systems, five different constraints
             </h2>
           </div>
-          <p class="section-text section-text-compact" data-i18n="highlights.intro">
-            The projects span embedded machine learning, distributed workers, and egocentric video. Each project
-            has a result you can inspect.
-          </p>
+          <div class="section-heading-aside">
+            <p class="section-text section-text-compact" data-i18n="highlights.intro">
+              The projects span embedded machine learning, distributed workers, and egocentric video. Each project
+              has a result you can inspect.
+            </p>
+            <div class="projects-controls">
+              <button
+                type="button"
+                class="ledger-toggle-all"
+                commandfor="highlight-grid"
+                command="--toggle-all"
+                aria-expanded="false"
+              >
+                <span class="toggle-all-expand">Expand all</span>
+                <span class="toggle-all-collapse">Collapse all</span>
+              </button>
+            </div>
+          </div>
         </div>
         <div class="project-ledger" id="highlight-grid"></div>
       </section>
 
-      <section id="about" class="profile-section reveal" aria-labelledby="profile-title">
-        <div class="profile-ruler" id="profile-ruler" aria-label="Interactive ruler: move to measure distance" role="region" title="Hover or drag across to measure">
+      <section id="about" class="profile-section reveal" aria-labelledby="profile-title" tabindex="-1">
+        <div
+          class="profile-ruler"
+          id="profile-ruler"
+          tabindex="0"
+          role="slider"
+          aria-label="Interactive ruler"
+          aria-valuemin="0"
+          aria-valuemax="1500"
+          aria-valuenow="0"
+          aria-valuetext="0 mm"
+        >
           <div class="profile-ruler-fill" aria-hidden="true"></div>
           <div class="profile-ruler-cursor" aria-hidden="true">
             <span class="profile-ruler-line"></span>
@@ -303,7 +383,7 @@
               I'm an engineer from Catania, now at Télécom Paris, focused on applied AI and software engineering—studying the theory and research to bring it into reality.
             </p>
 
-            <ol class="profile-principles" id="profile-principles"></ol>
+            <ol class="profile-principles" id="profile-principles" role="list"></ol>
           </div>
 
           <div class="profile-side">
@@ -315,7 +395,7 @@
               <dl class="profile-facts" id="profile-facts"></dl>
               <div class="profile-languages">
                 <p class="profile-label" data-i18n="about.languagesLabel">Languages</p>
-                <ul class="profile-lang-list" id="profile-languages"></ul>
+                <ul class="profile-lang-list" id="profile-languages" role="list"></ul>
               </div>
             </div>
 
@@ -337,10 +417,10 @@
             Academic path across Italy and France
           </h2>
         </div>
-        <ol class="route" id="timeline"></ol>
+        <ol class="route" id="timeline" role="list"></ol>
       </section>
 
-      <section id="contact" class="contact-section reveal" aria-labelledby="contact-title">
+      <section id="contact" class="contact-section reveal" aria-labelledby="contact-title" tabindex="-1">
         <p class="section-tag section-tag-inverse" data-i18n="contact.tag">Contact</p>
         <h2 id="contact-title" class="contact-title" data-i18n="contact.title">
           Looking for the next hard system to build
@@ -350,11 +430,31 @@
             I'm currently open to AI Engineer, Software Engineer, and research-oriented opportunities. If
             you're building intelligent products or ambitious ML systems, I'd love to hear from you.
           </p>
-          <a class="contact-email" href="mailto:daniele.fama03@outlook.com">
-            <span>daniele.fama03@outlook.com</span><span aria-hidden="true">&nearr;</span>
-          </a>
+          <div class="contact-email-row">
+            <a class="contact-email" href="mailto:daniele.fama03@outlook.com">
+              <span id="contact-email-value">daniele.fama03@outlook.com</span><span aria-hidden="true">&nearr;</span>
+            </a>
+            <span class="copy-wrap">
+              <button
+                type="button"
+                class="copy-button"
+                command="--copy"
+                commandfor="contact-email-value"
+                aria-label="Copy email address"
+              >
+                <svg class="copy-icon-copy" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+                  <rect x="9" y="9" width="11" height="11" />
+                  <path d="M5 15H4V4h11v1" />
+                </svg>
+                <svg class="copy-icon-check" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter">
+                  <polyline points="4 12 9 17 20 6" />
+                </svg>
+              </button>
+              <span class="copy-tip" role="status"></span>
+            </span>
+          </div>
         </div>
-        <ul class="contact-links">
+        <ul class="contact-links" role="list">
           <li>
             <a href="https://www.linkedin.com/in/daniele-fama" target="_blank" rel="noreferrer">
               <span data-i18n="contact.linkedinLabel">LinkedIn</span><span aria-hidden="true">&nearr;</span>
@@ -378,8 +478,5 @@
       <span>Daniele Fam&#224;</span>
       <span>Paris, France / 2026</span>
     </footer>
-
-    <script src="content.js?v=15"></script>
-    <script src="script.js?v=62"></script>
   </body>
 </html>
