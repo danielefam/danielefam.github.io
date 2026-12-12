@@ -30,9 +30,10 @@
       href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css?v=59" />
-    <script defer src="content.js?v=15"></script>
-    <script defer src="script.js?v=64"></script>
+    <link rel="stylesheet" href="styles.css?v=62" />
+    <script defer src="content.js?v=17"></script>
+    <script defer src="power-trace-data.js?v=2"></script>
+    <script defer src="script.js?v=67"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -223,6 +224,7 @@
             </ul>
           </div>
 
+          <div class="research-instrument">
           <div class="research-console" aria-label="Joule ecosystem workflow" aria-live="polite">
             <div class="console-view" data-console-view="overview">
               <div class="console-header">
@@ -301,6 +303,25 @@
               <div class="console-readout"><span>ENERGY SIGNAL</span><strong>COMPLETED</strong></div>
             </div>
           </div>
+
+          <div class="power-trace">
+            <div class="power-readout">
+              <span>P(t) &middot; INA226EVM &middot; AGX Orin</span>
+              <strong><span data-power-value>13.85</span> W</strong>
+            </div>
+            <canvas
+              data-power-trace
+              role="img"
+              aria-label="Scrolling real INA226EVM power trace of ResNet-18 Conv1 on Jetson AGX Orin showing active inference and preparation bands between 2.19 W idle and 13.85 W active"
+            ></canvas>
+            <div class="power-legend" aria-hidden="true">
+              <span class="power-legend-item"><i class="swatch-line"></i>Cleaned</span>
+              <span class="power-legend-item"><i class="swatch-threshold"></i>Threshold</span>
+              <span class="power-legend-item"><i class="swatch-active"></i>Active</span>
+              <span class="power-legend-item"><i class="swatch-prep"></i>Prep</span>
+            </div>
+          </div>
+          </div>
         </div>
 
         <div class="research-outcomes" aria-label="Research outcomes">
@@ -325,13 +346,13 @@
           <div>
             <p class="section-tag" data-i18n="highlights.tag">Projects</p>
             <h2 id="projects-title" class="section-title" data-i18n="highlights.title">
-              Five systems, five different constraints
+              Six systems, six different constraints
             </h2>
           </div>
           <div class="section-heading-aside">
             <p class="section-text section-text-compact" data-i18n="highlights.intro">
-              The projects span embedded machine learning, distributed workers, and egocentric video. Each project
-              has a result you can inspect.
+              The projects span molecular graph learning, embedded machine learning, distributed workers, and egocentric
+              video. Each project has a result you can inspect.
             </p>
             <div class="projects-controls">
               <button

@@ -167,6 +167,7 @@
     --atmos-audio: #174fa3;
     --atmos-pov: #c84428;
     --atmos-locks: #1c6d62;
+    --atmos-graph: #b33b18;
 
     --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     --sans: "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -253,6 +254,7 @@
       --contact-glow-1: rgba(255, 102, 59, 0.16);
       --contact-glow-2: rgba(255, 170, 40, 0.095);
       --contact-glow-3: rgba(201, 255, 54, 0.04);
+      --atmos-graph: #ff8569;
     }
   }
 
@@ -314,6 +316,7 @@
       --atmos-audio: light-dark(#174fa3, #7fa2ff);
       --atmos-pov: light-dark(#c84428, #ff8569);
       --atmos-locks: light-dark(#1c6d62, #5ad4c2);
+      --atmos-graph: light-dark(#b33b18, #ff8569);
 
       --contact-glow-1: light-dark(rgba(255, 79, 31, 0.08), rgba(255, 102, 59, 0.16));
       --contact-glow-2: light-dark(rgba(255, 170, 40, 0.048), rgba(255, 170, 40, 0.095));
@@ -1961,9 +1964,9 @@
 
   .power-trace {
     display: grid;
-    gap: 8px;
+    gap: 6px;
     contain: layout style paint;
-    padding: 12px 16px 14px;
+    padding: 10px 14px 10px;
     border: 1px solid var(--console-border);
     border-top: 0;
     color: var(--muted);
@@ -1974,16 +1977,16 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
     font-family: var(--mono);
-    font-size: 0.62rem;
+    font-size: 0.6rem;
     font-weight: 600;
     text-transform: uppercase;
 
     & strong {
       color: var(--blue-ink);
       font-family: var(--sans);
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
@@ -1993,7 +1996,78 @@
   .power-trace canvas {
     display: block;
     width: 100%;
-    height: 84px;
+    height: 54px;
+  }
+
+  .power-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 10px;
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 0.54rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .power-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+
+    & i {
+      display: inline-block;
+      flex: 0 0 auto;
+    }
+
+    & .swatch-line {
+      width: 11px;
+      height: 2px;
+      background: #163544;
+
+      @supports (color: light-dark(white, black)) {
+        background: light-dark(#163544, #d8e4f0);
+      }
+    }
+
+    & .swatch-threshold {
+      width: 11px;
+      height: 0;
+      border-top: 1.5px dashed #d94528;
+
+      @supports (color: light-dark(white, black)) {
+        border-top-color: light-dark(#d94528, #ff663b);
+      }
+    }
+
+    & .swatch-active {
+      width: 8px;
+      height: 8px;
+      background: rgba(230, 184, 76, 0.45);
+      border: 1px solid rgba(200, 148, 30, 0.45);
+
+      @supports (color: light-dark(white, black)) {
+        background: light-dark(rgba(230, 184, 76, 0.45), rgba(245, 196, 81, 0.34));
+        border-color: light-dark(rgba(200, 148, 30, 0.45), rgba(245, 196, 81, 0.5));
+      }
+    }
+
+    & .swatch-prep {
+      width: 8px;
+      height: 8px;
+      background: rgba(91, 178, 164, 0.52);
+      border: 1px solid rgba(56, 138, 125, 0.45);
+
+      @supports (color: light-dark(white, black)) {
+        background: light-dark(rgba(91, 178, 164, 0.52), rgba(90, 212, 194, 0.38));
+        border-color: light-dark(rgba(56, 138, 125, 0.45), rgba(90, 212, 194, 0.55));
+      }
+    }
   }
 
   .console-header,
@@ -2971,6 +3045,40 @@
 
   .kv-route-c { top: calc(6% + 25px); left: calc(6% + 12px); }
   .kv-route-d { top: calc(6% + 25px); right: calc(6% + 12px); }
+
+  .project-atmosphere-graph {
+    color: var(--atmos-graph);
+    opacity: 0.78;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.3) 26%, #000 58%, rgba(0, 0, 0, 0.72) 84%, transparent 100%);
+    mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.3) 26%, #000 58%, rgba(0, 0, 0, 0.72) 84%, transparent 100%);
+  }
+
+  .mol-graph-mark {
+    --object-angle: 0deg;
+    --object-scale: 1;
+    --object-x: 8px;
+    --object-y: -6px;
+    position: absolute;
+    width: 64px;
+    height: 56px;
+    color: currentColor;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: project-object-drift 9.2s ease-in-out infinite alternate;
+    }
+
+    & svg {
+      display: block;
+    }
+  }
+
+  .mol-graph-mark-a { top: 10%; right: 10%; --object-angle: -8deg; }
+  .mol-graph-mark-b { top: 46%; left: 10%; --object-angle: 11deg; --object-scale: 0.8; animation-delay: -3.4s; }
+  .mol-graph-mark-c { right: 20%; bottom: 4%; --object-angle: -5deg; --object-scale: 0.66; animation-delay: -6.1s; }
+  .mol-graph-mark-d { top: 5%; left: 32%; --object-angle: 7deg; --object-scale: 0.56; animation-delay: -1.8s; animation-duration: 8.3s; }
+  .mol-graph-mark-e { top: 30%; right: 3%; --object-angle: -12deg; --object-scale: 0.72; --object-y: 5px; animation-delay: -4.7s; animation-duration: 9.8s; }
+  .mol-graph-mark-f { bottom: 26%; left: 14%; --object-angle: 4deg; --object-scale: 0.5; --object-x: -5px; animation-delay: -2.5s; animation-duration: 7.7s; }
+  .mol-graph-mark-g { right: 45%; bottom: 7%; --object-angle: 9deg; --object-scale: 0.44; --object-y: 6px; animation-delay: -5.4s; animation-duration: 8.9s; }
 
   /* ---------------- Profile & Interactive Ruler ---------------- */
   .profile-section {
@@ -4430,6 +4538,10 @@
 
   .research-instrument {
     box-shadow: 7px 7px 0 var(--card-shadow);
+  }
+
+  .power-trace canvas {
+    height: 48px;
   }
 
   .contact-links a {

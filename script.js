@@ -69,9 +69,9 @@ const siteContent = {
       },
       highlights: {
         tag: "Projects",
-        title: "Five systems, five different constraints",
+        title: "Six systems, six different constraints",
         intro:
-          "The projects span embedded machine learning, distributed workers, and egocentric video. Each project has a result you can inspect."
+          "The projects span molecular graph learning, embedded machine learning, distributed workers, and egocentric video. Each project has a result you can inspect."
       },
       motionWords: [
         "Watts, not guesses",
@@ -256,14 +256,26 @@ function renderResearchConsole(experience, activeView = "overview") {
 
 function renderPowerTrace(experience) {
   if (experience.device !== "INA226EVM") return "";
+  const data = window.powerTraceData;
+  const activeW = data ? data.activeW.toFixed(2) : "13.85";
 
   return `
-    <div class="power-trace" aria-hidden="true">
+    <div class="power-trace">
       <div class="power-readout">
-        <span>P(t) &middot; ${experience.device} &middot; simulated</span>
-        <strong><span data-power-value>3.10</span> W</strong>
+        <span>P(t) &middot; ${experience.device} &middot; AGX Orin</span>
+        <strong><span data-power-value>${activeW}</span> W</strong>
       </div>
-      <canvas data-power-trace></canvas>
+      <canvas
+        data-power-trace
+        role="img"
+        aria-label="Scrolling real INA226EVM power trace of ResNet-18 Conv1 on Jetson AGX Orin showing active inference and preparation bands between 2.19 W idle and 13.85 W active"
+      ></canvas>
+      <div class="power-legend" aria-hidden="true">
+        <span class="power-legend-item"><i class="swatch-line"></i>Cleaned</span>
+        <span class="power-legend-item"><i class="swatch-threshold"></i>Threshold</span>
+        <span class="power-legend-item"><i class="swatch-active"></i>Active</span>
+        <span class="power-legend-item"><i class="swatch-prep"></i>Prep</span>
+      </div>
     </div>
   `;
 }
@@ -403,6 +415,21 @@ function renderProjectAtmosphere(visual) {
         <span class="kv-route kv-route-b"></span>
         <span class="kv-route kv-route-c"></span>
         <span class="kv-route kv-route-d"></span>
+      </div>
+    `;
+  }
+
+  if (visual === "graph") {
+    const graphIcon = `<svg viewBox="0 0 64 56" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 100%; height: 100%;"><polygon points="22,10 38,10 46,24 38,38 22,38 14,24" fill="currentColor" fill-opacity="0.1" /><line x1="46" y1="24" x2="57" y2="17" /><line x1="38" y1="38" x2="45" y2="49" /><line x1="14" y1="24" x2="5" y2="24" /><circle cx="22" cy="10" r="2.6" fill="var(--surface)" /><circle cx="38" cy="10" r="2.6" fill="var(--surface)" /><circle cx="46" cy="24" r="2.6" fill="var(--surface)" /><circle cx="38" cy="38" r="2.6" fill="var(--surface)" /><circle cx="22" cy="38" r="2.6" fill="var(--surface)" /><circle cx="14" cy="24" r="2.6" fill="var(--surface)" /><circle cx="57" cy="17" r="2.2" fill="currentColor" /><circle cx="45" cy="49" r="2.2" fill="currentColor" /><circle cx="5" cy="24" r="2.2" fill="currentColor" /></svg>`;
+    return `
+      <div class="project-atmosphere project-atmosphere-graph" aria-hidden="true">
+        <span class="mol-graph-mark mol-graph-mark-a">${graphIcon}</span>
+        <span class="mol-graph-mark mol-graph-mark-b">${graphIcon}</span>
+        <span class="mol-graph-mark mol-graph-mark-c">${graphIcon}</span>
+        <span class="mol-graph-mark mol-graph-mark-d">${graphIcon}</span>
+        <span class="mol-graph-mark mol-graph-mark-e">${graphIcon}</span>
+        <span class="mol-graph-mark mol-graph-mark-f">${graphIcon}</span>
+        <span class="mol-graph-mark mol-graph-mark-g">${graphIcon}</span>
       </div>
     `;
   }
@@ -999,73 +1026,126 @@ function setupContactTorch() {
   window.addEventListener("load", rest);
 }
 
-// Decorative, simulated power signal: idle draw with periodic inference bursts.
+// Continuously scrolling loop of a real middle slice from an INA226EVM Jetson AGX Orin run.
 function setupPowerTrace() {
   const canvas = document.querySelector("[data-power-trace]");
   const readout = document.querySelector("[data-power-value]");
   const section = canvas?.closest(".research-section");
-  if (!canvas || !canvas.getContext) return;
+  const data = window.powerTraceData;
+  if (!canvas || !canvas.getContext || !data) return;
 
   const context = canvas.getContext("2d");
-  const step = 2;
-  let ring = new Float32Array(0);
-  let ringHead = 0;
-  let ringLength = 0;
+  const { duration, thresholdW, bands, samples } = data;
+  const sampleCount = samples.length;
+  const windowSec = 22;
+  const scrollSpeed = 1.45; // trace-seconds scrolled per wall-clock second
+  const yMin = 1.3;
+  const yMax = Math.max(15.0, data.maxW + 0.8);
+  const padY = 3;
+
   let width = 0;
   let height = 0;
-  let segment = null;
-  let frame = 0;
+  let headTime = 24.4; // starts with 5 clean cycles already visible in the window
+  let lastTs = 0;
+  let lastReadoutTs = 0;
   let rafId = 0;
   let isVisible = true;
-  let fillGradient = null;
-  let strokeColor = "#315cff";
-  let gridColor = "rgba(17, 19, 15, 0.2)";
 
-  const random = (min, max) => min + Math.random() * (max - min);
-
-  // Each shape maps progress t in [0, 1) to a stepped hardware load plateau on top of the idle draw.
-  const shapes = [
-    (level) => (t) => (t < 0.08 || t > 0.92 ? level * 0.65 : level),
-    (level) => (t) => (t < 0.18 ? level * 1.14 : level),
-    (level) => (t) => (t < 0.64 ? level : level * 0.58),
-    (level) => (t) => (t < 0.28 ? level * 0.62 : level),
-    (level) => (t) => (t > 0.42 && t < 0.56 ? level * 0.24 : level),
-    (level) => (t) => (t < 0.25 ? level * 0.74 : t < 0.76 ? level : level * 0.66)
-  ];
-
-  function nextSegment() {
-    const isIdle = !segment || !segment.isIdle || Math.random() < 0.4;
-    if (isIdle) return { isIdle: true, length: Math.round(random(18, 46)), at: 0, level: () => 0 };
-    const shape = shapes[Math.floor(Math.random() * shapes.length)];
-    return { isIdle: false, length: Math.round(random(8, 20)), at: 0, level: shape(random(0.38, 0.72)) };
-  }
-
-  function nextSample() {
-    if (!segment || segment.at >= segment.length) segment = nextSegment();
-    const burst = segment.level(segment.at / segment.length);
-    segment.at += 1;
-    const idle = 0.14;
-    const baseNoise = (Math.random() - 0.5) * 0.06 + (Math.random() - 0.5) * 0.04;
-    const loadNoise = burst > 0 ? (Math.random() - 0.5) * 0.08 : 0;
-    const spikeNoise = Math.random() < 0.15 ? (Math.random() - 0.5) * 0.06 : 0;
-    return Math.max(0.04, Math.min(0.96, idle + burst + baseNoise + loadNoise + spikeNoise));
-  }
-
-  function pushSample(value) {
-    if (!ringLength) return;
-    ring[ringHead] = value;
-    ringHead = (ringHead + 1) % ringLength;
-  }
+  let palette = {
+    trace: "#163544",
+    threshold: "rgba(217, 69, 40, 0.78)",
+    activeBand: "rgba(230, 184, 76, 0.34)",
+    prepBand: "rgba(91, 178, 164, 0.44)"
+  };
 
   function updateThemeCache() {
     const styles = getComputedStyle(document.documentElement);
-    strokeColor = styles.getPropertyValue("--blue-ink").trim() || "#315cff";
     const isDark = styles.getPropertyValue("--color-scheme").trim() === "dark";
-    gridColor = isDark ? "rgba(154, 163, 174, 0.22)" : "rgba(17, 19, 15, 0.2)";
+    palette = isDark
+      ? {
+          trace: "#d8e4f0",
+          threshold: "rgba(255, 102, 59, 0.82)",
+          activeBand: "rgba(245, 196, 81, 0.21)",
+          prepBand: "rgba(90, 212, 194, 0.3)"
+        }
+      : {
+          trace: "#163544",
+          threshold: "rgba(217, 69, 40, 0.78)",
+          activeBand: "rgba(230, 184, 76, 0.34)",
+          prepBand: "rgba(91, 178, 164, 0.44)"
+        };
+  }
 
-    fillGradient = context.createLinearGradient(0, 0, 0, Math.max(height, 1));
-    fillGradient.addColorStop(0, isDark ? "rgba(125, 162, 255, 0.26)" : "rgba(49, 92, 255, 0.24)");
-    fillGradient.addColorStop(1, isDark ? "rgba(125, 162, 255, 0)" : "rgba(49, 92, 255, 0)");
+  function powerAt(t) {
+    const wrapped = ((t % duration) + duration) % duration;
+    const pos = (wrapped / duration) * sampleCount;
+    const i0 = Math.floor(pos) % sampleCount;
+    const i1 = (i0 + 1) % sampleCount;
+    const frac = pos - Math.floor(pos);
+    return (samples[i0] * (1 - frac) + samples[i1] * frac) / 100;
+  }
+
+  function draw() {
+    if (!width || !height || !sampleCount) return;
+    const plotH = Math.max(height - padY * 2, 1);
+    const startTime = headTime - windowSec;
+    const xOf = (t) => ((t - startTime) / windowSec) * width;
+    const yOf = (w) => padY + (1 - (w - yMin) / (yMax - yMin)) * plotH;
+
+    context.clearRect(0, 0, width, height);
+
+    // 1. Preparation (teal) and Active Inference (amber) bands with seamless loop wrap
+    const offsets = [-duration, 0, duration];
+    for (let o = 0; o < offsets.length; o += 1) {
+      const shift = offsets[o];
+      for (let i = 0; i < bands.length; i += 1) {
+        const [ps, ac, ae] = bands[i];
+        const tPrep = ps + shift;
+        const tAct = ac + shift;
+        const tEnd = ae + shift;
+        if (tEnd < startTime || tPrep > headTime) continue;
+
+        const xp = Math.max(0, xOf(tPrep));
+        const xa = Math.max(0, Math.min(width, xOf(tAct)));
+        const xe = Math.min(width, xOf(tEnd));
+
+        if (xa > xp) {
+          context.fillStyle = palette.prepBand;
+          context.fillRect(xp, 0, xa - xp, height);
+        }
+        if (xe > xa) {
+          context.fillStyle = palette.activeBand;
+          context.fillRect(xa, 0, xe - xa, height);
+        }
+      }
+    }
+
+    // 2. Dashed Signal Threshold line
+    const yThr = yOf(thresholdW);
+    context.strokeStyle = palette.threshold;
+    context.setLineDash([4, 3]);
+    context.lineWidth = 1;
+    context.beginPath();
+    context.moveTo(0, yThr);
+    context.lineTo(width, yThr);
+    context.stroke();
+    context.setLineDash([]);
+
+    // 3. Real cleaned power waveform scrolling seamlessly across the window
+    const stepSamples = Math.max(1, Math.round((windowSec / duration) * sampleCount));
+    const dt = windowSec / stepSamples;
+    context.strokeStyle = palette.trace;
+    context.lineWidth = 1.2;
+    context.lineJoin = "round";
+    context.beginPath();
+    for (let s = 0; s <= stepSamples; s += 1) {
+      const t = startTime + s * dt;
+      const x = (s / stepSamples) * width;
+      const y = yOf(powerAt(t));
+      if (s === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    }
+    context.stroke();
   }
 
   function resize() {
@@ -1078,82 +1158,34 @@ function setupPowerTrace() {
     canvas.height = Math.round(height * ratio);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-    const nextCount = Math.ceil(width / step) + 2;
-    const nextRing = new Float32Array(nextCount);
-    const preserve = Math.min(ringLength, nextCount);
-    for (let i = 0; i < preserve; i += 1) {
-      const srcIdx = (ringHead - preserve + i + ringLength) % ringLength;
-      nextRing[i] = ring[srcIdx];
-    }
-    for (let i = preserve; i < nextCount; i += 1) {
-      nextRing[i] = nextSample();
-    }
-    ring = nextRing;
-    ringLength = nextCount;
-    ringHead = 0;
-
     updateThemeCache();
     draw();
   }
 
-  function tracePath() {
-    context.beginPath();
-    for (let i = 0; i < ringLength; i += 1) {
-      const value = ring[(ringHead + i) % ringLength];
-      const x = i * step;
-      const y = 6 + (height - 12) * (1 - value);
-      if (i === 0) context.moveTo(x, y);
-      else context.lineTo(x, y);
-    }
-  }
+  function loop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min((ts - lastTs) / 1000, 0.05);
+    lastTs = ts;
+    headTime = (headTime + dt * scrollSpeed) % duration;
+    draw();
 
-  function draw() {
-    if (!ringLength || !width || !height) return;
-    context.clearRect(0, 0, width, height);
-
-    context.strokeStyle = gridColor;
-    context.setLineDash([2, 5]);
-    context.lineWidth = 1;
-    context.beginPath();
-    context.moveTo(0, height / 2);
-    context.lineTo(width, height / 2);
-    context.stroke();
-    context.setLineDash([]);
-
-    tracePath();
-    context.lineTo((ringLength - 1) * step, height);
-    context.lineTo(0, height);
-    context.closePath();
-    context.fillStyle = fillGradient;
-    context.fill();
-
-    tracePath();
-    context.strokeStyle = strokeColor;
-    context.lineWidth = 1.5;
-    context.stroke();
-  }
-
-  function loop() {
-    frame += 1;
-    if (frame % 5 === 0) {
-      pushSample(nextSample());
-      draw();
-    }
-    if (readout && frame % 20 === 0 && ringLength) {
-      const latest = ring[(ringHead - 1 + ringLength) % ringLength];
-      readout.textContent = (2.4 + latest * 4.6).toFixed(2);
+    if (readout && ts - lastReadoutTs >= 160) {
+      lastReadoutTs = ts;
+      readout.textContent = powerAt(headTime).toFixed(2);
     }
     rafId = requestAnimationFrame(loop);
   }
 
   function start() {
     cancelAnimationFrame(rafId);
+    lastTs = 0;
     if (isVisible && !document.hidden && !prefersReducedMotion.matches) {
       rafId = requestAnimationFrame(loop);
     }
   }
 
   resize();
+  if (readout) readout.textContent = powerAt(headTime).toFixed(2);
   start();
 
   if ("ResizeObserver" in window) {
@@ -1164,10 +1196,13 @@ function setupPowerTrace() {
 
   document.addEventListener("visibilitychange", start);
   prefersReducedMotion.addEventListener?.("change", start);
-  window.addEventListener("themechange", () => {
+
+  const refreshTheme = () => {
     updateThemeCache();
     draw();
-  });
+  };
+  window.addEventListener("themechange", refreshTheme);
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", refreshTheme);
 
   if (section && "contentVisibility" in document.documentElement.style) {
     section.addEventListener("contentvisibilityautostatechange", (event) => {
