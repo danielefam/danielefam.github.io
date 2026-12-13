@@ -43,9 +43,9 @@
     --status-ok-dark: #4cc97e;
     --lime: #ebb84a; /* Warm Sicilian mustard-gold accent on dark lab surfaces */
 
-    --radius-card: 4px;
-    --radius-panel: 3px;
-    --radius-control: 3px;
+    --radius-card: 0;
+    --radius-panel: 0;
+    --radius-control: 0;
 
     --shadow-card-light: 0 1px 2px rgba(20, 22, 26, 0.04), 0 12px 32px -12px rgba(20, 22, 26, 0.08);
     --shadow-card-dark: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 42px -16px rgba(0, 0, 0, 0.65);
@@ -1079,7 +1079,7 @@
     position: relative;
     height: 520px;
     overflow: clip;
-    border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
+    border-radius: 0;
     border-bottom: 1px solid var(--line);
     background: var(--surface);
     view-timeline: --hero-media block;
@@ -3131,7 +3131,7 @@
     transform: translateX(calc(-50% + var(--badge-offset, 0px)));
     padding: 3px 8px;
     border: 1px solid var(--tooltip-border);
-    border-radius: 2px;
+    border-radius: 0;
     color: var(--tooltip-ink);
     background: var(--tooltip-bg);
     font-family: var(--mono);
@@ -3210,7 +3210,7 @@
     z-index: 1;
     display: inline-block;
     padding: 0.04em 0.18em 0.07em;
-    border-radius: 3px;
+    border-radius: 0;
     color: var(--profile-mark-fg);
     background: var(--profile-mark-bg);
     overflow: visible;
@@ -3305,7 +3305,7 @@
     justify-self: start;
     padding: 3px 8px;
     border: 1px solid var(--border);
-    border-radius: 2px;
+    border-radius: 0;
     background: var(--surface);
     font-family: var(--mono);
     font-size: 0.72rem;
@@ -3446,7 +3446,7 @@
       width: 15px;
       height: 8px;
       border: 1px solid var(--border-strong);
-      border-radius: 2px;
+      border-radius: 0;
 
       &.is-on {
         border-color: var(--lang-on);
@@ -3508,7 +3508,7 @@
     & li {
       padding: 4px 10px;
       border: 1px solid var(--border);
-      border-radius: 2px;
+      border-radius: 0;
       color: var(--ink);
       background: var(--profile-chip);
       font-family: var(--mono);
@@ -3762,7 +3762,7 @@
     transform: translateX(-50%) translateY(4px);
     padding: 4px 10px;
     border: 1px solid var(--tooltip-border);
-    border-radius: 2px;
+    border-radius: 0;
     background: var(--tooltip-bg);
     color: var(--tooltip-ink);
     font-family: var(--mono);
