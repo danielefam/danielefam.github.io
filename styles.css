@@ -1071,6 +1071,7 @@
     border-radius: var(--radius-card);
     overflow: hidden;
     background: var(--surface);
+    background-clip: padding-box;
     box-shadow: var(--shadow-card);
   }
 
@@ -1078,8 +1079,9 @@
     position: relative;
     height: 520px;
     overflow: clip;
+    border-radius: calc(var(--radius-card) - 1px) calc(var(--radius-card) - 1px) 0 0;
     border-bottom: 1px solid var(--line);
-    background: #1d2633;
+    background: var(--surface);
     view-timeline: --hero-media block;
 
     &::after {
@@ -1111,8 +1113,6 @@
     object-position: center 68%;
     filter: saturate(0.88) contrast(1.04);
     transform: scale(1.015);
-    outline: 1px solid oklch(0 0 0 / 0.08);
-    outline-offset: -1px;
 
     @media (prefers-reduced-motion: no-preference) {
       animation: settleImage 900ms ease-out both;
@@ -1121,7 +1121,6 @@
 
   :root:has(> head > meta[name="color-scheme"][content="dark"]) .hero-media > picture > img {
     filter: brightness(0.92) saturate(0.86) contrast(1.04);
-    outline-color: oklch(1 0 0 / 0.08);
   }
 
   .hero-trinacria {
