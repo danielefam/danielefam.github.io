@@ -13,7 +13,7 @@ const siteContent = {
         eyebrow: "AI systems · SWE · Research",
         title: "AI systems, from training loop to physical device",
         text:
-          "I'm Daniele Fam\u00e0, an engineer working where machine learning meets software and hardware. I build efficient models, distributed systems, and research prototypes designed to scale.",
+          "I'm Daniele Fam\u00e0, an engineer working where machine learning meets software and hardware. I build efficient models, distributed systems, and research prototypes designed to scale",
         primaryCta: "See my work",
         cvCta: "CV",
         secondaryCta: "Get in touch",
@@ -35,20 +35,20 @@ const siteContent = {
         // Wrapped words in [[...]] get the highlighter treatment.
         title: "Complex systems fascinate me, but the real magic begins when you [[measure]] them",
         lead:
-          "I'm an engineer from Catania, now at Télécom Paris, focused on applied AI and software engineering—studying the theory and research to bring it into reality.",
+          "I'm an engineer from Catania, now at Télécom Paris, focused on applied AI and software engineering—studying the theory and research to bring it into reality",
         languagesLabel: "Languages",
         principles: [
           {
             title: "Research into reality",
-            text: "I love studying the underlying maths and reading research papers, but the real payoff is bridging that theory into practical, functioning software."
+            text: "I love studying the underlying maths and reading research papers, but the real payoff is bridging that theory into practical, functioning software"
           },
           {
             title: "Applied AI with SWE rigor",
-            text: "A model in a notebook is only half the work. I care about the software engineering around it: clean architecture, testing, reproducibility, and robust pipelines."
+            text: "A model in a notebook is only half the work. I care about the software engineering around it: clean architecture, testing, reproducibility, and robust pipelines"
           },
           {
             title: "Concrete and measurable",
-            text: "My work crosses multimodal learning, embedded inference, energy measurement, numerical methods, and distributed architectures. The common thread is making complex ideas concrete and measurable."
+            text: "My work crosses multimodal learning, embedded inference, energy measurement, numerical methods, and distributed architectures. The common thread is making complex ideas concrete and measurable"
           }
         ],
         facts: [
@@ -71,7 +71,7 @@ const siteContent = {
         tag: "Projects",
         title: "Six systems, six different constraints",
         intro:
-          "The projects span molecular graph learning, embedded machine learning, distributed workers, and egocentric video. Each project has a result you can inspect."
+          "The projects span molecular graph learning, embedded machine learning, distributed workers, and egocentric video. Each project has a result you can inspect"
       },
       motionWords: [
         "Watts, not guesses",
@@ -90,7 +90,7 @@ const siteContent = {
         tag: "Contact",
         title: "Looking for the next hard system to build",
         text:
-          "I'm currently open to AI Engineer, Software Engineer, and research-oriented opportunities. If you're building intelligent products or ambitious ML systems, I'd love to hear from you.",
+          "I'm currently open to AI Engineer, Software Engineer, and research-oriented opportunities. If you're building intelligent products or ambitious ML systems, I'd love to hear from you",
         emailLabel: "Email",
         linkedinLabel: "LinkedIn",
         linkedinValue: "linkedin.com/in/daniele-fama",
@@ -120,17 +120,17 @@ const siteContent = {
         {
           step: "2025-2027",
           title: "T\u00e9l\u00e9com Paris",
-          text: "Master of Science in Engineering with coursework in applied algebra, distributed software systems, and data science."
+          text: "Master of Science in Engineering with coursework in applied algebra, distributed software systems, and data science"
         },
         {
           step: "2024-2025",
           title: "Politecnico di Torino",
-          text: "Master's Degree in Data Science and Engineering, with top results in machine learning, distributed architectures for big data processing, and deep learning."
+          text: "Master's Degree in Data Science and Engineering, with top results in machine learning, distributed architectures for big data processing, and deep learning"
         },
         {
           step: "2021-2024",
           title: "Universit\u00e0 degli Studi di Catania",
-          text: "Bachelor's Degree in Computer Engineering, 110/110 with honors, with a thesis on Tow-Thomas Butterworth filter design for audio-band applications."
+          text: "Bachelor's Degree in Computer Engineering, 110/110 with honors, with a thesis on Tow-Thomas Butterworth filter design for audio-band applications"
         }
       ]
     }
@@ -927,118 +927,6 @@ function setupParisClock() {
     if (document.hidden) clearTimeout(timerId);
     else scheduleNext();
   });
-}
-
-// A subtle ambient glow rests near the email link and gently shifts toward mouse or touch.
-function setupContactTorch() {
-  const section = document.querySelector(".contact-section");
-  const email = section?.querySelector(".contact-email");
-  if (!section) return;
-
-  let touchRestTimer;
-  let moveRafId = 0;
-  let pendingPoint = null;
-  let cachedRest = { x: 0, y: 0 };
-
-  const measureGeometry = () => {
-    const box = section.getBoundingClientRect();
-    const emailValue = section.querySelector("#contact-email-value");
-    let targetRect = null;
-
-    if (emailValue && emailValue.firstChild?.nodeType === Node.TEXT_NODE) {
-      const text = emailValue.firstChild.textContent || "";
-      const idx = text.indexOf("03");
-      if (idx !== -1) {
-        const range = document.createRange();
-        range.setStart(emailValue.firstChild, idx);
-        range.setEnd(emailValue.firstChild, idx + 2);
-        const rect = range.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) targetRect = rect;
-      }
-    }
-
-    if (targetRect) {
-      cachedRest = {
-        x: Math.round(targetRect.left - box.left + targetRect.width * 0.5),
-        y: Math.round(targetRect.top - box.top + targetRect.height * 0.5)
-      };
-    } else if (email) {
-      const emailRect = email.getBoundingClientRect();
-      cachedRest = {
-        x: Math.round(emailRect.left - box.left + emailRect.width * 0.48),
-        y: Math.round(emailRect.top - box.top + emailRect.height * 0.5)
-      };
-    } else {
-      cachedRest = {
-        x: Math.round(box.width * 0.44),
-        y: Math.round(box.height * 0.65)
-      };
-    }
-  };
-
-  const rest = () => {
-    measureGeometry();
-    section.classList.remove("is-tracking");
-    section.style.setProperty("--tx", `${cachedRest.x}px`);
-    section.style.setProperty("--ty", `${cachedRest.y}px`);
-  };
-
-  // Subtle pointer influence (30% blend towards pointer, keeping glow anchored near the email area)
-  const aim = (px, py) => {
-    if (prefersReducedMotion.matches) return;
-    const targetX = Math.round(cachedRest.x + (px - cachedRest.x) * 0.3);
-    const targetY = Math.round(cachedRest.y + (py - cachedRest.y) * 0.3);
-    section.style.setProperty("--tx", `${targetX}px`);
-    section.style.setProperty("--ty", `${targetY}px`);
-  };
-
-  section.addEventListener("pointerenter", (event) => {
-    if (event.pointerType === "mouse") measureGeometry();
-  });
-
-  section.addEventListener("pointermove", (event) => {
-    if (prefersReducedMotion.matches || event.pointerType !== "mouse") return;
-    pendingPoint = { x: event.clientX, y: event.clientY };
-    if (moveRafId) return;
-    moveRafId = requestAnimationFrame(() => {
-      moveRafId = 0;
-      if (!pendingPoint) return;
-      const box = section.getBoundingClientRect();
-      section.classList.add("is-tracking");
-      aim(pendingPoint.x - box.left, pendingPoint.y - box.top);
-    });
-  });
-
-  section.addEventListener("pointerleave", (event) => {
-    if (prefersReducedMotion.matches || event.pointerType !== "mouse") return;
-    rest();
-  });
-
-  const handleTouch = (event) => {
-    if (prefersReducedMotion.matches) return;
-    const touch = event.touches[0];
-    if (!touch) return;
-    clearTimeout(touchRestTimer);
-    measureGeometry();
-    const box = section.getBoundingClientRect();
-    section.classList.add("is-tracking");
-    aim(touch.clientX - box.left, touch.clientY - box.top);
-  };
-
-  const endTouch = () => {
-    if (prefersReducedMotion.matches) return;
-    clearTimeout(touchRestTimer);
-    touchRestTimer = setTimeout(rest, 700);
-  };
-
-  section.addEventListener("touchstart", handleTouch, { passive: true });
-  section.addEventListener("touchmove", handleTouch, { passive: true });
-  section.addEventListener("touchend", endTouch, { passive: true });
-  section.addEventListener("touchcancel", endTouch, { passive: true });
-
-  new ResizeObserver(rest).observe(section);
-  document.fonts?.ready.then(rest);
-  window.addEventListener("load", rest);
 }
 
 // Continuously scrolling loop of a real middle slice from an INA226EVM Jetson AGX Orin run.
@@ -1883,7 +1771,6 @@ setupThemeToggle();
 setupScrollspy();
 setupMotionStrip();
 setupParisClock();
-setupContactTorch();
 setupPowerTrace();
 setupHeaderMood();
 setupEtnaEruption();
