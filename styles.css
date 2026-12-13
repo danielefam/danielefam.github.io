@@ -43,9 +43,9 @@
     --status-ok-dark: #4cc97e;
     --lime: #ebb84a; /* Warm Sicilian mustard-gold accent on dark lab surfaces */
 
-    --radius-card: 16px;
-    --radius-panel: 12px;
-    --radius-control: 8px;
+    --radius-card: 4px;
+    --radius-panel: 3px;
+    --radius-control: 3px;
 
     --shadow-card-light: 0 1px 2px rgba(20, 22, 26, 0.04), 0 12px 32px -12px rgba(20, 22, 26, 0.08);
     --shadow-card-dark: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 18px 42px -16px rgba(0, 0, 0, 0.65);
@@ -191,12 +191,6 @@
     --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
     --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 
-    /* Contact section ambient glow controls */
-    --contact-glow-size: 420px;
-    --contact-glow-1: rgba(212, 64, 23, 0.1);
-    --contact-glow-2: rgba(212, 150, 23, 0.1);
-    --contact-glow-3: rgba(235, 184, 74, 0.05);
-
     --color-scheme: light;
     color-scheme: light;
   }
@@ -266,10 +260,6 @@
       --atmos-pov: light-dark(#a36d06, #ebb84a);
       --atmos-locks: light-dark(#9c6808, #ebb84a);
       --atmos-graph: light-dark(#be3b14, #f07d56);
-
-      --contact-glow-1: light-dark(rgba(212, 64, 23, 0.1), rgba(240, 109, 68, 0.16));
-      --contact-glow-2: light-dark(rgba(212, 150, 23, 0.1), rgba(235, 184, 74, 0.1));
-      --contact-glow-3: light-dark(rgba(235, 184, 74, 0.05), rgba(235, 184, 74, 0.05));
     }
   }
 
@@ -1181,7 +1171,7 @@
     margin: 0;
     padding: 7px 14px;
     border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 999px;
+    border-radius: var(--radius-control);
     color: var(--white-fixed);
     background: rgba(16, 20, 28, 0.72);
     backdrop-filter: blur(10px);
@@ -1250,7 +1240,7 @@
     gap: 10px;
     padding: 6px 13px;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: var(--radius-control);
     color: var(--ink);
     background: var(--paper);
   }
@@ -1525,7 +1515,7 @@
     inset: 0;
     z-index: 0;
     overflow: hidden;
-    opacity: 0.24;
+    opacity: 0.42;
     mix-blend-mode: screen;
     pointer-events: none;
   }
@@ -1554,9 +1544,9 @@
     border: 0;
     border-top: 2px solid currentColor;
     border-radius: 50%;
-    color: rgba(255, 255, 255, 0.78);
+    color: rgba(255, 255, 255, 0.88);
     background: none;
-    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.16));
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.3));
     transform-origin: center;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 82%, transparent);
     mask-image: linear-gradient(90deg, transparent, #000 14%, #000 82%, transparent);
@@ -1630,12 +1620,12 @@
       background: linear-gradient(
         90deg,
         transparent,
-        rgba(230, 190, 112, 0.28) 18%,
-        rgba(230, 190, 112, 0.72) 48%,
-        rgba(136, 171, 255, 0.42) 72%,
+        rgba(235, 184, 74, 0.42) 18%,
+        rgba(245, 206, 110, 0.95) 48%,
+        rgba(150, 182, 255, 0.62) 72%,
         transparent
       );
-      box-shadow: 0 0 6px rgba(230, 190, 112, 0.3);
+      box-shadow: 0 0 10px rgba(235, 184, 74, 0.52);
       opacity: 0;
       transform: rotate(-7deg);
 
@@ -2269,7 +2259,7 @@
     --card-accent: var(--orange);
     --card-accent-ink: var(--white-fixed);
     --mark: rgba(212, 64, 23, 0.24);
-    --spot: rgba(212, 64, 23, 0.12);
+    --spot: rgba(212, 64, 23, 0.065);
     --mx: 50%;
     --my: 50%;
     position: relative;
@@ -2277,7 +2267,7 @@
 
     @supports (color: light-dark(white, black)) {
       --mark: light-dark(rgba(212, 64, 23, 0.24), rgba(240, 109, 68, 0.34));
-      --spot: light-dark(rgba(212, 64, 23, 0.12), rgba(240, 109, 68, 0.19));
+      --spot: light-dark(rgba(212, 64, 23, 0.065), rgba(240, 109, 68, 0.11));
     }
 
     & + .project {
@@ -2290,7 +2280,7 @@
       inset: 0;
       z-index: -1;
       opacity: 0;
-      background: radial-gradient(520px circle at var(--mx) var(--my), var(--spot), transparent 54%);
+      background: radial-gradient(320px circle at var(--mx) var(--my), var(--spot), transparent 58%);
       pointer-events: none;
       transition: opacity 400ms ease;
     }
@@ -2322,11 +2312,11 @@
     --card-accent: var(--orange);
     --card-accent-ink: var(--white-fixed);
     --mark: rgba(212, 64, 23, 0.24);
-    --spot: rgba(212, 64, 23, 0.12);
+    --spot: rgba(212, 64, 23, 0.065);
 
     @supports (color: light-dark(white, black)) {
       --mark: light-dark(rgba(212, 64, 23, 0.24), rgba(240, 109, 68, 0.34));
-      --spot: light-dark(rgba(212, 64, 23, 0.12), rgba(240, 109, 68, 0.19));
+      --spot: light-dark(rgba(212, 64, 23, 0.065), rgba(240, 109, 68, 0.11));
     }
   }
 
@@ -2334,13 +2324,13 @@
     --card-accent: #1e48b8;
     --card-accent-ink: var(--white-fixed);
     --mark: rgba(30, 72, 184, 0.22);
-    --spot: rgba(30, 72, 184, 0.12);
+    --spot: rgba(30, 72, 184, 0.065);
 
     @supports (color: light-dark(white, black)) {
       --card-accent: light-dark(#1e48b8, #6b9bff);
       --card-accent-ink: light-dark(#ffffff, #0d1320);
       --mark: light-dark(rgba(30, 72, 184, 0.22), rgba(107, 155, 255, 0.34));
-      --spot: light-dark(rgba(30, 72, 184, 0.12), rgba(107, 155, 255, 0.2));
+      --spot: light-dark(rgba(30, 72, 184, 0.065), rgba(107, 155, 255, 0.12));
     }
   }
 
@@ -2348,11 +2338,11 @@
     --card-accent: var(--ochre);
     --card-accent-ink: var(--ink-fixed);
     --mark: rgba(212, 150, 23, 0.36);
-    --spot: rgba(212, 150, 23, 0.2);
+    --spot: rgba(212, 150, 23, 0.095);
 
     @supports (color: light-dark(white, black)) {
       --mark: light-dark(rgba(212, 150, 23, 0.36), rgba(235, 184, 74, 0.32));
-      --spot: light-dark(rgba(212, 150, 23, 0.2), rgba(235, 184, 74, 0.2));
+      --spot: light-dark(rgba(212, 150, 23, 0.095), rgba(235, 184, 74, 0.11));
     }
   }
 
@@ -3142,7 +3132,7 @@
     transform: translateX(calc(-50% + var(--badge-offset, 0px)));
     padding: 3px 8px;
     border: 1px solid var(--tooltip-border);
-    border-radius: 6px;
+    border-radius: 2px;
     color: var(--tooltip-ink);
     background: var(--tooltip-bg);
     font-family: var(--mono);
@@ -3221,7 +3211,7 @@
     z-index: 1;
     display: inline-block;
     padding: 0.04em 0.18em 0.07em;
-    border-radius: 7px;
+    border-radius: 3px;
     color: var(--profile-mark-fg);
     background: var(--profile-mark-bg);
     overflow: visible;
@@ -3316,7 +3306,7 @@
     justify-self: start;
     padding: 3px 8px;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 2px;
     background: var(--surface);
     font-family: var(--mono);
     font-size: 0.72rem;
@@ -3519,7 +3509,7 @@
     & li {
       padding: 4px 10px;
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 2px;
       color: var(--ink);
       background: var(--profile-chip);
       font-family: var(--mono);
@@ -3607,7 +3597,7 @@
   .route-now {
     padding: 2px 9px;
     border: 1px solid color-mix(in oklab, var(--ochre) 42%, transparent);
-    border-radius: 999px;
+    border-radius: var(--radius-control);
     color: var(--ochre-ink);
     background: var(--ochre-soft);
     font-size: 0.6rem;
@@ -3642,34 +3632,6 @@
     color: var(--ink);
     background: var(--surface);
     box-shadow: var(--shadow-card);
-
-    &::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      background: radial-gradient(
-        circle var(--contact-glow-size, 420px) at var(--tx, 44%) var(--ty, 65%),
-        var(--contact-glow-1) 0%,
-        var(--contact-glow-2) 38%,
-        var(--contact-glow-3) 62%,
-        transparent 78%
-      );
-
-      @media (prefers-reduced-motion: no-preference) {
-        transition: --tx 900ms var(--ease-out), --ty 900ms var(--ease-out);
-      }
-    }
-
-    &.is-tracking::before {
-      transition-duration: 350ms;
-    }
-
-    & > * {
-      position: relative;
-      z-index: 1;
-    }
   }
 
   .section-tag-inverse {
@@ -3801,7 +3763,7 @@
     transform: translateX(-50%) translateY(4px);
     padding: 4px 10px;
     border: 1px solid var(--tooltip-border);
-    border-radius: 6px;
+    border-radius: 2px;
     background: var(--tooltip-bg);
     color: var(--tooltip-ink);
     font-family: var(--mono);
@@ -3862,18 +3824,6 @@
 }
 
 @layer effects {
-  @property --tx {
-    syntax: "<length-percentage>";
-    inherits: true;
-    initial-value: 44%;
-  }
-
-  @property --ty {
-    syntax: "<length-percentage>";
-    inherits: true;
-    initial-value: 65%;
-  }
-
   /* Scroll-Driven Animations (Compositor-only, guarded by feature + reduced motion) */
   @media (prefers-reduced-motion: no-preference) {
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
