@@ -3551,7 +3551,7 @@
       position: absolute;
       top: calc(var(--dot-top) + 5px);
       right: 0;
-      left: 0;
+      left: 4px;
       height: 2px;
       background: linear-gradient(90deg, var(--route-start), var(--route-mid) 55%, var(--orange));
       transform: scaleX(0);
@@ -3607,7 +3607,7 @@
   .route-dot {
     position: absolute;
     top: var(--dot-top);
-    left: 0;
+    left: 4px;
     width: 12px;
     height: 12px;
     border: 2px solid var(--border-strong);
@@ -4367,17 +4367,17 @@
   .route {
     grid-template-columns: 1fr;
     gap: 36px;
-    padding-left: 32px;
+    padding-left: 38px;
   }
 
   .route::before {
     top: 8px;
     right: auto;
     bottom: 8px;
-    left: 5px;
+    left: 13px;
     width: 2px;
     height: auto;
-    background: linear-gradient(180deg, var(--ink), var(--blue) 55%, var(--orange));
+    background: linear-gradient(180deg, var(--route-start), var(--route-mid) 55%, var(--orange));
     transform: scaleY(0);
     transform-origin: top;
   }
@@ -4388,7 +4388,7 @@
 
   .route-dot {
     top: 6px;
-    left: -32px;
+    left: -30px;
   }
 
   .route-stop h3 {
