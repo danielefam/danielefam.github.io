@@ -26,7 +26,7 @@ const siteContent = {
         stat2Label: "Currently",
         stat2Value: "T\u00e9l\u00e9com Paris",
         stat3Label: "Status",
-        stat3Value: "Open to opportunities",
+        stat3Value: "Currently engaged",
         cardNote: "Research depth, implementation discipline, and a bias toward measurable results"
       },
       about: {
@@ -55,7 +55,7 @@ const siteContent = {
           { label: "Based in", value: "Paris, FR" },
           { label: "Studying", value: "MSc Engineering @ T\u00e9l\u00e9com Paris" },
           { label: "Into", value: "Applied AI · Software Engineering · Distributed systems" },
-          { label: "Status", value: '<span class="profile-status"><span aria-hidden="true"></span>Open to opportunities</span>' }
+          { label: "Status", value: '<span class="profile-status"><span aria-hidden="true"></span>Currently engaged</span>' }
         ],
         languages: [
           { name: "Italian", level: "Native", score: 5 },
@@ -88,9 +88,9 @@ const siteContent = {
       },
       contact: {
         tag: "Contact",
-        title: "Looking for the next hard system to build",
+        title: "Always open to good engineering conversations",
         text:
-          "I'm currently open to AI Engineer, Software Engineer, and research-oriented opportunities. If you're building intelligent products or ambitious ML systems, I'd love to hear from you",
+          "I'm currently committed to an upcoming role, so I'm not actively looking right now\u2014but if you're working on interesting AI or systems problems, feel free to say hello",
         emailLabel: "Email",
         linkedinLabel: "LinkedIn",
         linkedinValue: "linkedin.com/in/daniele-fama",
